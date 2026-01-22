@@ -22,8 +22,16 @@ export const feedbackApi = {
     },
 
     exportCSV: async (params = {}) => {
+        // Calculate timezone offset in minutes
+        // getTimezoneOffset() returns minutes BEHIND UTC, so negate it
+        // For IST (UTC+5:30), getTimezoneOffset() returns -330, so we negate to +330
+        const timezoneOffset = -new Date().getTimezoneOffset();
+
         const response = await axios.get('/feedbacks/export/csv', {
-            params,
+            params: {
+                ...params,
+                timezone_offset: timezoneOffset
+            },
             responseType: 'blob'
         });
         return response;
